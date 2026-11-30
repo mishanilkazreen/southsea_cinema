@@ -4,7 +4,7 @@ import 'package:southsea_cinema/models/movie.dart';
 void main() {
   group('Movie model tests', () {
     test('creates Movie instance with properties', () {
-      const movie = Movie(
+      const Movie movie = Movie(
         id: 'test-movie',
         name: 'Test Movie',
         ageRating: 'PG',
@@ -26,7 +26,7 @@ void main() {
     });
 
     test('formattedPrice returns correct format', () {
-      const movie = Movie(
+      const Movie movie = Movie(
         id: 'test-movie',
         name: 'Test Movie',
         ageRating: 'PG',
@@ -41,7 +41,7 @@ void main() {
     });
 
     test('Check U rated movie access for child and adults', () {
-      const movie = Movie(
+      const Movie movie = Movie(
         id: 'test-movie',
         name: 'Test Movie',
         ageRating: 'U',
@@ -57,7 +57,7 @@ void main() {
     });
 
     test('Check PG rated movie access for child and adults', () {
-      const movie = Movie(
+      const Movie movie = Movie(
         id: 'test-movie',
         name: 'Test Movie',
         ageRating: 'PG',
@@ -73,7 +73,7 @@ void main() {
     });
 
     test('Check 15 rated movie access for adult and not child', () {
-      const movie = Movie(
+      const Movie movie = Movie(
         id: 'test-movie',
         name: 'Test Movie',
         ageRating: '15',
@@ -89,7 +89,7 @@ void main() {
     });
 
     test('Check 18 rated movie access for adult only and not child', () {
-      const movie = Movie(
+      const Movie movie = Movie(
         id: 'test-movie',
         name: 'Test Movie',
         ageRating: '18',
