@@ -185,4 +185,67 @@ void main() {
 
     expect(find.text('No bookings yet'), findsOneWidget);
   });
+
+  testWidgets('Deleting the middle film keeps the other two', (
+    WidgetTester tester,
+  ) async {
+    const Movie firstMovie = Movie(
+      id: 'first_movie',
+      name: 'Movie 1',
+      ageRating: 'PG',
+      publishedYear: 2020,
+      description: 'The first test film.',
+      imagePath: 'assets/images/interstellar.jpg',
+      ticketPrice: 1000,
+      screenings: ['Monday 1st Jan 2026, 18:00'],
+    );
+    const Movie middleMovie = Movie(
+      id: 'middle_movie',
+      name: 'Movie 2',
+      ageRating: 'PG',
+      publishedYear: 2021,
+      description: 'The second test film.',
+      imagePath: 'assets/images/interstellar.jpg',
+      ticketPrice: 1000,
+      screenings: ['Tuesday 2nd Jan 2026, 18:00'],
+    );
+    const Movie lastMovie = Movie(
+      id: 'last_movie',
+      name: 'Movie 3',
+      ageRating: 'PG',
+      publishedYear: 2022,
+      description: 'The last test film.',
+      imagePath: 'assets/images/interstellar.jpg',
+      ticketPrice: 1000,
+      screenings: ['Wednesday 3rd Jan 2026, 18:00'],
+    );
+
+    BasketRepository.instance.addItem(
+      const BasketItem(movie: firstMovie, quantity: 1),
+    );
+    BasketRepository.instance.addItem(
+      const BasketItem(movie: middleMovie, quantity: 1),
+    );
+    BasketRepository.instance.addItem(
+      const BasketItem(movie: lastMovie, quantity: 1),
+    );
+
+    await tester.runAsync(() async {
+      await tester.pumpWidget(const MaterialApp(home: BasketScreen()));
+      await tester.pumpAndSettle();
+    });
+    await tester.pump();
+
+    expect(find.textContaining('Movie 1'), findsOneWidget);
+    expect(find.textContaining('Movie 2'), findsOneWidget);
+    expect(find.textContaining('Movie 3'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('delete_1')));
+    await tester.pump();
+
+    expect(find.textContaining('Movie 1'), findsOneWidget);
+    expect(find.textContaining('Movie 2'), findsNothing);
+    expect(find.textContaining('Movie 3'), findsOneWidget);
+    expect(BasketRepository.instance.getItems().length, 2);
+  });
 }
