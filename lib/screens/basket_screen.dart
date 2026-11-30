@@ -210,6 +210,7 @@ class _BasketScreenState extends State<BasketScreen> {
         Align(
           alignment: Alignment.centerRight,
           child: IconButton(
+            key: Key('delete_$index'),
             style: IconButton.styleFrom(
               backgroundColor: cinemaBrandDark,
               shape: const RoundedRectangleBorder(
