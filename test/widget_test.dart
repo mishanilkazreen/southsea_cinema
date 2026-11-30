@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:southsea_cinema/constants.dart';
 import 'package:southsea_cinema/main.dart';
 import 'package:southsea_cinema/screens/menu_screen.dart';
-import 'package:southsea_cinema/views/movie_listing.dart';
+import 'package:southsea_cinema/screens/movie_listing.dart';
 import 'package:southsea_cinema/widgets/movie_card.dart';
 
 void main() {
