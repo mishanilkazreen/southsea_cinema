@@ -137,7 +137,7 @@ void main() {
 
     expect(BasketRepository.instance.getItems().length, 1);
     expect(find.text('2 tickets'), findsOneWidget);
-    expect(find.textContaining('Could not save your booking'), findsOneWidget);
+    expect(find.textContaining('Unable to save the booking'), findsOneWidget);
   });
 
   testWidgets('Past bookings are listed highest booking number first', (
