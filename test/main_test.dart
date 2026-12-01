@@ -6,11 +6,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:southsea_cinema/constants.dart';
+import 'package:southsea_cinema/database/cinema_db.dart';
 import 'package:southsea_cinema/main.dart';
+import 'package:southsea_cinema/main.dart' as app;
+import 'package:southsea_cinema/screens/basket_screen.dart';
 import 'package:southsea_cinema/screens/menu_screen.dart';
 import 'package:southsea_cinema/screens/movie_listing.dart';
 import 'package:southsea_cinema/screens/settings_screen.dart';
 import 'package:southsea_cinema/widgets/movie_card.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
   setUp(() {
@@ -152,5 +156,60 @@ void main() {
       (WidgetTester tester) async {
     await tester.pumpWidget(const UnsupportedPlatformApp());
     expect(find.textContaining('Android emulator'), findsOneWidget);
+  });
+
+  testWidgets('main starts the cinema app on Android',
+      (WidgetTester tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    app.main();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SouthseaCinemaApp), findsOneWidget);
+    expect(find.byType(UnsupportedPlatformApp), findsNothing);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('main shows the unsupported screen on other platforms',
+      (WidgetTester tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    app.main();
+    await tester.pump();
+
+    expect(find.byType(UnsupportedPlatformApp), findsOneWidget);
+    expect(find.byType(SouthseaCinemaApp), findsNothing);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('The drawer opens the basket page', (WidgetTester tester) async {
+    await tester.runAsync(() async {
+      sqfliteFfiInit();
+      final Database database = await databaseFactoryFfiNoIsolate.openDatabase(
+        inMemoryDatabasePath,
+        options: OpenDatabaseOptions(
+          version: 2,
+          onConfigure: CinemaDatabase.instance.configureDB,
+          onCreate: CinemaDatabase.instance.createTables,
+        ),
+      );
+      CinemaDatabase.instance.setDatabase(database);
+    });
+    addTearDown(() async {
+      await CinemaDatabase.instance.close();
+    });
+
+    await tester.pumpWidget(const SouthseaCinemaApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+
+    await tester.runAsync(() async {
+      await tester.tap(find.text('My Basket'));
+      await tester.pumpAndSettle();
+    });
+    await tester.pump();
+
+    expect(find.byType(BasketScreen), findsOneWidget);
+    expect(find.text('The basket is empty'), findsOneWidget);
+    expect(find.text('No bookings yet'), findsOneWidget);
   });
 }
