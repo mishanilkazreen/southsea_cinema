@@ -56,7 +56,6 @@ class _MovieScreenState extends State<MovieScreen> {
       body = Center(
         child: Text(
           _errorMessage,
-          style: const TextStyle(color: cinemaFontWhite),
         ),
       );
     } else {

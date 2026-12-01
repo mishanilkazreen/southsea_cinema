@@ -3,6 +3,7 @@ import 'package:southsea_cinema/constants.dart';
 import 'package:southsea_cinema/database/cinema_db.dart';
 import 'package:southsea_cinema/models/basket_item.dart';
 import 'package:southsea_cinema/models/booking.dart';
+import 'package:southsea_cinema/models/booking_item.dart';
 import 'package:southsea_cinema/repositories/basket_repository.dart';
 import 'package:southsea_cinema/widgets/nav_drawer.dart';
 import 'package:southsea_cinema/widgets/primary_button.dart';
@@ -18,6 +19,7 @@ class BasketScreen extends StatefulWidget {
 
 class _BasketScreenState extends State<BasketScreen> {
   List<Booking> _bookings = [];
+  Map<int, List<BookingItem>> _bookingItems = {};
   bool _loading = true;
   String _errorMessage = '';
 
@@ -31,11 +33,20 @@ class _BasketScreenState extends State<BasketScreen> {
     try {
       final List<Booking> bookings =
           await CinemaDatabase.instance.getAllBookings();
+      final Map<int, List<BookingItem>> bookingItems = {};
+      for (final Booking booking in bookings) {
+        final int? bookingId = booking.id;
+        if (bookingId != null) {
+          bookingItems[bookingId] =
+              await CinemaDatabase.instance.getItemsForBooking(bookingId);
+        }
+      }
       if (!mounted) {
         return;
       }
       setState(() {
         _bookings = bookings;
+        _bookingItems = bookingItems;
         _loading = false;
       });
     } catch (error) {
@@ -71,6 +82,16 @@ class _BasketScreenState extends State<BasketScreen> {
     final double total = basket.getTotalDue() / 100;
     final String date = _formatDate(DateTime.now());
 
+    final List<BookingItem> bookingItems = [];
+    for (final BasketItem item in items) {
+      bookingItems.add(BookingItem(
+        movieId: item.movie.id,
+        movieName: item.movie.name,
+        unitPrice: item.movie.ticketPrice / 100,
+        quantity: item.quantity,
+      ));
+    }
+
     try {
       final CinemaDatabase database = CinemaDatabase.instance;
       final int bookingNumber = await database.getNextBookingNumber();
@@ -80,7 +101,7 @@ class _BasketScreenState extends State<BasketScreen> {
         total: total,
         date: date,
       );
-      await database.insertBooking(booking);
+      await database.saveBookingWithItems(booking, bookingItems);
       basket.clear();
       if (!mounted) {
         return;
@@ -99,9 +120,43 @@ class _BasketScreenState extends State<BasketScreen> {
     }
   }
 
+  Widget _buildBookingItemRow(BookingItem item) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2.0),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              '${item.quantity} x ${item.movieName} '
+              '(£${item.unitPrice.toStringAsFixed(2)} each)',
+            ),
+          ),
+          Text('£${item.lineTotal.toStringAsFixed(2)}'),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBookingDetails(Booking booking) {
+    List<BookingItem> items = [];
+    final List<BookingItem>? savedItems = _bookingItems[booking.id];
+    if (savedItems != null) {
+      items = savedItems;
+    }
+
+    if (items.isEmpty) {
+      return Text(booking.summary);
+    }
+
+    final List<Widget> rows = [];
+    for (final BookingItem item in items) {
+      rows.add(_buildBookingItemRow(item));
+    }
+    return Column(children: rows);
+  }
+
   Widget _buildBookingCard(Booking booking) {
     return Card(
-      color: cinemaSurface,
       margin: const EdgeInsets.symmetric(vertical: 8.0),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -114,21 +169,16 @@ class _BasketScreenState extends State<BasketScreen> {
                 Text(
                   'Booking #${booking.bookingNumber}',
                   style: const TextStyle(
-                    color: cinemaFontWhite,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 Text(
                   '£${booking.total.toStringAsFixed(2)}',
-                  style: const TextStyle(color: cinemaFontWhite),
                 ),
               ],
             ),
             const SizedBox(height: 4),
-            Text(
-              booking.summary,
-              style: const TextStyle(color: cinemaFontWhite),
-            ),
+            _buildBookingDetails(booking),
             const SizedBox(height: 4),
             Text(
               booking.date,
@@ -147,7 +197,6 @@ class _BasketScreenState extends State<BasketScreen> {
     } else if (_errorMessage.isNotEmpty) {
       body = Text(
         _errorMessage,
-        style: const TextStyle(color: cinemaFontWhite),
       );
     } else if (_bookings.isEmpty) {
       body = const Center(
@@ -194,17 +243,14 @@ class _BasketScreenState extends State<BasketScreen> {
       children: [
         Text(
           '${item.quantity} tickets',
-          style: const TextStyle(color: cinemaFontWhite),
         ),
         Text(
           '${item.movie.name}\n'
           '${item.movie.screenings.join('\n')}\n'
           'Southsea Cinema Room',
-          style: const TextStyle(color: cinemaFontWhite),
         ),
         Text(
           '£${(item.lineTotal / 100).toStringAsFixed(2)}',
-          style: const TextStyle(color: cinemaFontWhite),
           textAlign: TextAlign.right,
         ),
         Align(
@@ -233,12 +279,11 @@ class _BasketScreenState extends State<BasketScreen> {
     final TextStyle style;
     if (bold) {
       style = const TextStyle(
-        color: cinemaFontWhite,
         fontWeight: FontWeight.bold,
         fontSize: 16,
       );
     } else {
-      style = const TextStyle(color: cinemaFontWhite);
+      style = const TextStyle();
     }
 
     return Padding(
@@ -255,7 +300,6 @@ class _BasketScreenState extends State<BasketScreen> {
 
   Widget _buildBasketList(BasketRepository basket, List<BasketItem> items) {
     const TextStyle headerStyle = TextStyle(
-      color: cinemaFontWhite,
       fontWeight: FontWeight.bold,
     );
 

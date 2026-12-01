@@ -11,7 +11,10 @@ void main() {
         InMemorySharedPreferencesAsync.empty();
   });
 
-  testWidgets('SettingsScreen displays the form fields switch and buttons', (
+  final Finder newsSwitch = find.byKey(const Key('receive_news_switch'));
+  final Finder darkModeSwitch = find.byKey(const Key('dark_mode_switch'));
+
+  testWidgets('SettingsScreen displays the form fields switches and buttons', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
@@ -19,9 +22,20 @@ void main() {
 
     expect(find.text('MY SETTINGS'), findsOneWidget);
     expect(find.byType(TextField), findsNWidgets(3));
-    expect(find.byType(Switch), findsOneWidget);
+    expect(find.byType(Switch), findsNWidgets(2));
+    expect(find.text('Receive news by email'), findsOneWidget);
+    expect(find.text('Dark mode'), findsOneWidget);
     expect(find.text('CANCEL'), findsOneWidget);
     expect(find.text('SAVE SETTINGS'), findsOneWidget);
+  });
+
+  testWidgets('Dark mode is on by default when nothing is saved', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<Switch>(darkModeSwitch).value, isTrue);
   });
 
   testWidgets('SettingsScreen pre-fills saved settings on open', (
@@ -33,6 +47,7 @@ void main() {
       prefEmail: 'johndoe@gmail.com',
       prefPatronNumber: '12345',
       prefReceiveNews: true,
+      prefDarkMode: false,
     });
 
     await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
@@ -41,11 +56,11 @@ void main() {
     expect(find.text('123 Alphabet Road'), findsOneWidget);
     expect(find.text('johndoe@gmail.com'), findsOneWidget);
     expect(find.text('12345'), findsOneWidget);
-    final Switch switchWidget = tester.widget<Switch>(find.byType(Switch));
-    expect(switchWidget.value, isTrue);
+    expect(tester.widget<Switch>(newsSwitch).value, isTrue);
+    expect(tester.widget<Switch>(darkModeSwitch).value, isFalse);
   });
 
-  testWidgets('Toggling the switch and saving settings stores the values', (
+  testWidgets('Toggling the switches and saving settings stores the values', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
@@ -62,12 +77,17 @@ void main() {
     await tester.enterText(emailField, 'johndoe@gmail.com');
     await tester.enterText(patronNumberField, '12345');
 
-    final Finder switchFinder = find.byType(Switch);
-    expect(tester.widget<Switch>(switchFinder).value, isFalse);
-    await tester.tap(switchFinder);
+    expect(tester.widget<Switch>(newsSwitch).value, isFalse);
+    await tester.tap(newsSwitch);
     await tester.pump();
-    expect(tester.widget<Switch>(switchFinder).value, isTrue);
+    expect(tester.widget<Switch>(newsSwitch).value, isTrue);
 
+    expect(tester.widget<Switch>(darkModeSwitch).value, isTrue);
+    await tester.tap(darkModeSwitch);
+    await tester.pump();
+    expect(tester.widget<Switch>(darkModeSwitch).value, isFalse);
+
+    await tester.ensureVisible(find.text('SAVE SETTINGS'));
     await tester.tap(find.text('SAVE SETTINGS'));
     await tester.pumpAndSettle();
 
@@ -78,6 +98,7 @@ void main() {
     expect(await prefs.getString(prefEmail), 'johndoe@gmail.com');
     expect(await prefs.getString(prefPatronNumber), '12345');
     expect(await prefs.getBool(prefReceiveNews), isTrue);
+    expect(await prefs.getBool(prefDarkMode), isFalse);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
@@ -85,8 +106,8 @@ void main() {
     expect(find.text('123 Alphabet Road'), findsOneWidget);
     expect(find.text('johndoe@gmail.com'), findsOneWidget);
     expect(find.text('12345'), findsOneWidget);
-    final Switch reopenedSwitch = tester.widget<Switch>(find.byType(Switch));
-    expect(reopenedSwitch.value, isTrue);
+    expect(tester.widget<Switch>(newsSwitch).value, isTrue);
+    expect(tester.widget<Switch>(darkModeSwitch).value, isFalse);
   });
 
   testWidgets('Tapping cancel clears the form', (WidgetTester tester) async {
@@ -96,15 +117,19 @@ void main() {
     final Finder emailField =
         find.widgetWithText(TextField, 'Enter your email');
     await tester.enterText(emailField, 'johndoe@gmail.com');
-    await tester.tap(find.byType(Switch));
+    await tester.tap(newsSwitch);
+    await tester.tap(darkModeSwitch);
     await tester.pump();
 
     expect(find.text('johndoe@gmail.com'), findsOneWidget);
+    expect(tester.widget<Switch>(darkModeSwitch).value, isFalse);
 
+    await tester.ensureVisible(find.text('CANCEL'));
     await tester.tap(find.text('CANCEL'));
     await tester.pump();
 
     expect(find.text('johndoe@gmail.com'), findsNothing);
-    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    expect(tester.widget<Switch>(newsSwitch).value, isFalse);
+    expect(tester.widget<Switch>(darkModeSwitch).value, isTrue);
   });
 }
