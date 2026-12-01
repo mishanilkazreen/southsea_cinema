@@ -55,22 +55,18 @@ class _MovieListingState extends State<MovieListing> {
                 // Movie Description
                 Text(
                   movie.description,
-                  style: const TextStyle(color: cinemaFontWhite),
                 ),
                 // Booking Information
                 Text(
                   'Southsea Cinema Room\n${movie.screenings.join('\n')}',
-                  style: const TextStyle(color: cinemaFontWhite),
                 ),
                 const Text(
                   'Please note that Discounts / Membership Benefits will be applied once you have selected your tickets\nSelect Quantities (Up to 5 in total)',
-                  style: TextStyle(color: cinemaFontWhite),
                 ),
                 // Ticket Information
                 const Text(
                   'Tickets',
                   style: TextStyle(
-                    color: cinemaFontWhite,
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
                   ),
@@ -96,7 +92,6 @@ class _MovieListingState extends State<MovieListing> {
                     ),
                     Text(
                       'Adults (${movie.formattedPrice})',
-                      style: const TextStyle(color: cinemaFontWhite),
                     )
                   ];
 

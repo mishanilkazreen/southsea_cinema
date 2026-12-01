@@ -101,7 +101,6 @@ class _BasketScreenState extends State<BasketScreen> {
 
   Widget _buildBookingCard(Booking booking) {
     return Card(
-      color: cinemaSurface,
       margin: const EdgeInsets.symmetric(vertical: 8.0),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -114,20 +113,17 @@ class _BasketScreenState extends State<BasketScreen> {
                 Text(
                   'Booking #${booking.bookingNumber}',
                   style: const TextStyle(
-                    color: cinemaFontWhite,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 Text(
                   '£${booking.total.toStringAsFixed(2)}',
-                  style: const TextStyle(color: cinemaFontWhite),
                 ),
               ],
             ),
             const SizedBox(height: 4),
             Text(
               booking.summary,
-              style: const TextStyle(color: cinemaFontWhite),
             ),
             const SizedBox(height: 4),
             Text(
@@ -147,7 +143,6 @@ class _BasketScreenState extends State<BasketScreen> {
     } else if (_errorMessage.isNotEmpty) {
       body = Text(
         _errorMessage,
-        style: const TextStyle(color: cinemaFontWhite),
       );
     } else if (_bookings.isEmpty) {
       body = const Center(
@@ -194,17 +189,14 @@ class _BasketScreenState extends State<BasketScreen> {
       children: [
         Text(
           '${item.quantity} tickets',
-          style: const TextStyle(color: cinemaFontWhite),
         ),
         Text(
           '${item.movie.name}\n'
           '${item.movie.screenings.join('\n')}\n'
           'Southsea Cinema Room',
-          style: const TextStyle(color: cinemaFontWhite),
         ),
         Text(
           '£${(item.lineTotal / 100).toStringAsFixed(2)}',
-          style: const TextStyle(color: cinemaFontWhite),
           textAlign: TextAlign.right,
         ),
         Align(
@@ -233,12 +225,11 @@ class _BasketScreenState extends State<BasketScreen> {
     final TextStyle style;
     if (bold) {
       style = const TextStyle(
-        color: cinemaFontWhite,
         fontWeight: FontWeight.bold,
         fontSize: 16,
       );
     } else {
-      style = const TextStyle(color: cinemaFontWhite);
+      style = const TextStyle();
     }
 
     return Padding(
@@ -255,7 +246,6 @@ class _BasketScreenState extends State<BasketScreen> {
 
   Widget _buildBasketList(BasketRepository basket, List<BasketItem> items) {
     const TextStyle headerStyle = TextStyle(
-      color: cinemaFontWhite,
       fontWeight: FontWeight.bold,
     );
 

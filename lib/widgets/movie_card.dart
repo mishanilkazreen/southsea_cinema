@@ -12,7 +12,6 @@ class MovieCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: cinemaSurface,
       elevation: 0,
       margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
       child: Padding(
@@ -61,7 +60,6 @@ class MovieCard extends StatelessWidget {
                       // Movie Description
                       Text(
                         movie.description,
-                        style: const TextStyle(color: cinemaFontWhite),
                       ),
                     ],
                   ),
@@ -80,14 +78,12 @@ class MovieCard extends StatelessWidget {
                       const Text(
                         'Book Tickets',
                         style: TextStyle(
-                          color: cinemaFontWhite,
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       Text(
                         movie.screenings.join('\n'),
-                        style: const TextStyle(color: cinemaFontWhite),
                       ),
                     ],
                   ),
