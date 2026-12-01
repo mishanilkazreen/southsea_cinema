@@ -19,6 +19,8 @@ University of Portsmouth.
   kept.
 - See past bookings below the basket, newest first. Bookings are stored
   locally in SQLite; the basket is held in memory.
+- Each booking saves its films as separate items, so past bookings list
+  every film with its quantity, ticket price and line total.
 - Save profile details and preferences on the device, including a dark mode
   setting that switches the app between dark and light themes.
 
