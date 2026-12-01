@@ -11,7 +11,9 @@ const String prefReceiveNews = 'user_receive_news';
 const String prefDarkMode = 'user_dark_mode';
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key});
+  final void Function(bool)? onDarkModeChanged;
+
+  const SettingsScreen({super.key, this.onDarkModeChanged});
 
   @override
   State<SettingsScreen> createState() {
@@ -103,6 +105,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (!mounted) {
       return;
     }
+    final void Function(bool)? onDarkModeChanged = widget.onDarkModeChanged;
+    if (onDarkModeChanged != null) {
+      onDarkModeChanged(_darkMode);
+    }
     ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Your settings have been saved.')));
   }
@@ -120,7 +126,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     const TextStyle subtitleStyle = TextStyle(
-      color: cinemaFontWhite,
       fontSize: 16,
       fontWeight: FontWeight.bold,
     );
@@ -184,7 +189,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const Expanded(
                   child: Text(
                     'Receive news by email',
-                    style: TextStyle(color: cinemaFontWhite),
                   ),
                 ),
                 Switch(
@@ -203,7 +207,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const Expanded(
                   child: Text(
                     'Dark mode',
-                    style: TextStyle(color: cinemaFontWhite),
                   ),
                 ),
                 Switch(
