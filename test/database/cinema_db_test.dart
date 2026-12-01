@@ -281,4 +281,27 @@ void main() {
     await CinemaDatabase.instance.close();
     folder.deleteSync(recursive: true);
   });
+
+  test('Opening the app database for the first time adds sample bookings',
+      () async {
+    await CinemaDatabase.instance.close();
+    databaseFactory = databaseFactoryFfiNoIsolate;
+    final String filePath = join(await getDatabasesPath(), 'cinema_data.db');
+    await deleteDatabase(filePath);
+
+    final List<Booking> bookings =
+        await CinemaDatabase.instance.getAllBookings();
+    expect(bookings.length, 3);
+    expect(bookings[0].bookingNumber, 1003);
+    expect(bookings[0].summary, '2 x Interstellar');
+    expect(bookings[2].bookingNumber, 1001);
+    expect(bookings[2].total, 30.00);
+    expect(await CinemaDatabase.instance.getNextBookingNumber(), 1004);
+
+    final Database database = await CinemaDatabase.instance.database;
+    expect(await database.getVersion(), 2);
+
+    await CinemaDatabase.instance.close();
+    await deleteDatabase(filePath);
+  });
 }
